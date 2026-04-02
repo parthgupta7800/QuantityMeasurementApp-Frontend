@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Unitrix</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════════
+       TOAST CONTAINER
+  ═══════════════════════════════════════════════ -->
+  <div id="toast-container"></div>
+
+  <!-- ═══════════════════════════════════════════════
+       AUTH MODAL
+  ═══════════════════════════════════════════════ -->
+  <div id="auth-overlay" class="auth-overlay hidden">
+    <div class="auth-modal">
+      <button class="auth-close" id="auth-close-btn"><i class="fa fa-times"></i></button>
+
+      <div class="auth-brand">
+        <div class="auth-logo"><span>U</span></div>
+        <h2>Unitrix</h2>
+      </div>
+
+      <!-- Tabs -->
+      <div class="auth-tabs">
+        <button class="auth-tab active" data-tab="login">Sign In</button>
+        <button class="auth-tab" data-tab="register">Sign Up</button>
+      </div>
+
+      <!-- Login Form -->
+      <div class="auth-form active" id="login-form">
+        <div class="input-group">
+          <i class="fa fa-envelope"></i>
+          <input type="email" id="login-email" placeholder="Email address" autocomplete="off"/>
+        </div>
+        <div class="input-group">
+          <i class="fa fa-lock"></i>
+          <input type="password" id="login-password" placeholder="Password"/>
+          <button class="toggle-pass" onclick="togglePass('login-password')"><i class="fa fa-eye"></i></button>
+        </div>
+        <button class="btn-primary" id="login-btn">
+          <span>Sign In</span><i class="fa fa-arrow-right"></i>
+        </button>
+        <div class="auth-divider"><span>or continue with</span></div>
+        <button class="btn-google" id="google-login-btn">
+          <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google"/>
+          <span>Continue with Google</span>
+        </button>
+      </div>
+
+      <!-- Register Form -->
+      <div class="auth-form" id="register-form">
+        <div class="input-group">
+          <i class="fa fa-user"></i>
+          <input type="text" id="reg-name" placeholder="Full name"/>
+        </div>
+        <div class="input-group">
+          <i class="fa fa-envelope"></i>
+          <input type="email" id="reg-email" placeholder="Email address"/>
+        </div>
+        <div class="input-group">
+          <i class="fa fa-lock"></i>
+          <input type="password" id="reg-password" placeholder="Create password"/>
+          <button class="toggle-pass" onclick="togglePass('reg-password')"><i class="fa fa-eye"></i></button>
+        </div>
+        <button class="btn-primary" id="register-btn">
+          <span>Create Account</span><i class="fa fa-arrow-right"></i>
+        </button>
+        <div class="auth-divider"><span>or continue with</span></div>
+        <button class="btn-google" id="google-register-btn">
+          <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google"/>
+          <span>Continue with Google</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       APP SHELL
+  ═══════════════════════════════════════════════ -->
+  <div class="app-shell">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-icon"><span>U</span></div>
+          <span class="brand-name">Unitrix</span>
+        </div>
+        <button class="sidebar-toggle" id="sidebar-toggle">
+          <i class="fa fa-bars"></i>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="#" class="nav-item active" data-page="dashboard">
+          <i class="fa fa-grid-2"></i><span>Dashboard</span>
+          <div class="nav-indicator"></div>
+        </a>
+        <a href="#" class="nav-item" data-page="convert">
+          <i class="fa fa-repeat"></i><span>Convert</span>
+          <div class="nav-indicator"></div>
+        </a>
+        <a href="#" class="nav-item" data-page="compare">
+          <i class="fa fa-code-compare"></i><span>Compare</span>
+          <div class="nav-indicator"></div>
+        </a>
+        <a href="#" class="nav-item" data-page="arithmetic">
+          <i class="fa fa-calculator"></i><span>Arithmetic</span>
+          <div class="nav-indicator"></div>
+        </a>
+        <a href="#" class="nav-item nav-auth-guard" data-page="history" id="history-nav">
+          <i class="fa fa-clock-rotate-left"></i><span>History</span>
+          <div class="nav-indicator"></div>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-info" id="user-info-sidebar">
+          <div class="user-avatar" id="sidebar-avatar">?</div>
+          <div class="user-meta">
+            <span class="user-name" id="sidebar-username">Guest</span>
+            <span class="user-role" id="sidebar-email">Not signed in</span>
+          </div>
+        </div>
+        <button class="nav-item logout-btn hidden" id="logout-btn">
+          <i class="fa fa-right-from-bracket"></i><span>Logout</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+      <!-- TOP BAR -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" id="mobile-menu-btn">
+            <i class="fa fa-bars"></i>
+          </button>
+          <h1 class="page-title" id="page-title">Dashboard</h1>
+        </div>
+        <div class="topbar-right">
+          <button class="theme-toggle" id="theme-toggle" title="Toggle theme">
+            <i class="fa fa-moon" id="theme-icon"></i>
+          </button>
+          <button class="auth-topbar-btn" id="auth-topbar-btn">
+            <i class="fa fa-right-to-bracket"></i> Sign In
+          </button>
+        </div>
+      </header>
+
+      <!-- PAGE CONTAINER -->
+      <div class="page-container">
+
+        <!-- ── DASHBOARD PAGE ── -->
+        <section class="page active" id="page-dashboard">
+
+          <!-- Hero Banner -->
+          <div class="dash-hero">
+            <div class="dash-hero-bg"></div>
+            <div class="dash-hero-content">
+              <div class="dash-hero-text">
+                <p class="dash-greeting" id="dash-greeting">Good morning</p>
+                <h2 class="dash-name" id="welcome-name">Welcome</h2>
+                <p class="dash-sub">Your measurement workspace is ready.</p>
+              </div>
+              <div class="dash-hero-right">
+                <div class="dash-login-prompt" id="guest-badge">
+                  <i class="fa fa-circle-info"></i>
+                  <div>
+                    <strong>History requires sign in</strong>
+                    <span>Use the Sign In button above</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Stats Row -->
+          <div class="dash-section-title">
+            <i class="fa fa-chart-bar"></i> Operation Counts
+            <span id="stats-login-hint" class="hint-tag">Sign in to see your stats</span>
+          </div>
+          <div class="stats-grid">
+            <div class="stat-card" data-op="CONVERT">
+              <div class="sc-top">
+                <div class="sc-icon" style="--c:#00d2ff"><i class="fa fa-repeat"></i></div>
+                <span class="sc-badge" style="--c:#00d2ff">Conversions</span>
+              </div>
+              <div class="sc-value" id="count-convert">—</div>
+              <div class="sc-footer">Total operations<i class="fa fa-arrow-up-right"></i></div>
+              <div class="sc-glow" style="--gc:#00d2ff"></div>
+            </div>
+
+            <div class="stat-card" data-op="COMPARE">
+              <div class="sc-top">
+                <div class="sc-icon" style="--c:#a855f7"><i class="fa fa-code-compare"></i></div>
+                <span class="sc-badge" style="--c:#a855f7">Comparisons</span>
+              </div>
+              <div class="sc-value" id="count-compare">—</div>
+              <div class="sc-footer">Total operations<i class="fa fa-arrow-up-right"></i></div>
+              <div class="sc-glow" style="--gc:#a855f7"></div>
+            </div>
+
+            <div class="stat-card" data-op="ADD">
+              <div class="sc-top">
+                <div class="sc-icon" style="--c:#22c55e"><i class="fa fa-plus"></i></div>
+                <span class="sc-badge" style="--c:#22c55e">Additions</span>
+              </div>
+              <div class="sc-value" id="count-add">—</div>
+              <div class="sc-footer">Total operations<i class="fa fa-arrow-up-right"></i></div>
+              <div class="sc-glow" style="--gc:#22c55e"></div>
+            </div>
+
+            <div class="stat-card" data-op="SUBTRACT">
+              <div class="sc-top">
+                <div class="sc-icon" style="--c:#ef4444"><i class="fa fa-minus"></i></div>
+                <span class="sc-badge" style="--c:#ef4444">Subtractions</span>
+              </div>
+              <div class="sc-value" id="count-subtract">—</div>
+              <div class="sc-footer">Total operations<i class="fa fa-arrow-up-right"></i></div>
+              <div class="sc-glow" style="--gc:#ef4444"></div>
+            </div>
+
+            <div class="stat-card" data-op="DIVIDE">
+              <div class="sc-top">
+                <div class="sc-icon" style="--c:#f59e0b"><i class="fa fa-divide"></i></div>
+                <span class="sc-badge" style="--c:#f59e0b">Divisions</span>
+              </div>
+              <div class="sc-value" id="count-divide">—</div>
+              <div class="sc-footer">Total operations<i class="fa fa-arrow-up-right"></i></div>
+              <div class="sc-glow" style="--gc:#f59e0b"></div>
+            </div>
+          </div>
+
+          <!-- Quick Actions -->
+          <div class="dash-section-title" style="margin-top:32px">
+            <i class="fa fa-bolt"></i> Quick Actions
+          </div>
+          <div class="qa-grid">
+            <button class="qa-btn" onclick="navigateTo('convert')">
+              <div class="qa-icon" style="background:#00d2ff18;color:#00d2ff"><i class="fa fa-repeat"></i></div>
+              <div class="qa-text"><strong>Convert</strong><span>Change units instantly</span></div>
+              <i class="fa fa-chevron-right qa-arrow"></i>
+            </button>
+            <button class="qa-btn" onclick="navigateTo('compare')">
+              <div class="qa-icon" style="background:#a855f718;color:#a855f7"><i class="fa fa-code-compare"></i></div>
+              <div class="qa-text"><strong>Compare</strong><span>Check equality across units</span></div>
+              <i class="fa fa-chevron-right qa-arrow"></i>
+            </button>
+            <button class="qa-btn" onclick="navigateTo('arithmetic')">
+              <div class="qa-icon" style="background:#22c55e18;color:#22c55e"><i class="fa fa-calculator"></i></div>
+              <div class="qa-text"><strong>Arithmetic</strong><span>Add, subtract, divide</span></div>
+              <i class="fa fa-chevron-right qa-arrow"></i>
+            </button>
+            <button class="qa-btn nav-auth-guard" onclick="currentUser ? navigateTo('history') : (showAuthModal(), toast('Sign in to view history','info'))">
+              <div class="qa-icon" style="background:#f59e0b18;color:#f59e0b"><i class="fa fa-clock-rotate-left"></i></div>
+              <div class="qa-text"><strong>History</strong><span>Review past operations</span></div>
+              <i class="fa fa-chevron-right qa-arrow"></i>
+            </button>
+          </div>
+
+        </section>
+
+        <!-- ── CONVERT PAGE ── -->
+        <section class="page" id="page-convert">
+          <div class="page-header">
+            <h2><i class="fa fa-repeat"></i> Unit Conversion</h2>
+            <p>Convert values between different units seamlessly</p>
+          </div>
+          <div class="op-card">
+            <div class="form-grid-2">
+              <div class="form-col">
+                <label>Measurement Type</label>
+                <div class="custom-select-wrap">
+                  <select id="conv-type" onchange="updateUnits('conv-from-unit','conv-type');updateUnits('conv-to-unit','conv-type')">
+                    <option value="LENGTH">Length</option>
+                    <option value="WEIGHT">Weight</option>
+                    <option value="VOLUME">Volume</option>
+                    <option value="TEMPERATURE">Temperature</option>
+                  </select>
+                  <i class="fa fa-chevron-down"></i>
+                </div>
+              </div>
+            </div>
+            <div class="form-grid-2">
+              <div class="form-col">
+                <label>Value</label>
+                <input type="number" id="conv-value" placeholder="Enter value" class="styled-input"/>
+              </div>
+              <div class="form-col">
+                <label>From Unit</label>
+                <div class="custom-select-wrap">
+                  <select id="conv-from-unit"></select>
+                  <i class="fa fa-chevron-down"></i>
+                </div>
+              </div>
+            </div>
+            <div class="form-grid-2">
+              <div class="form-col">
+                <label>Target Unit</label>
+                <div class="custom-select-wrap">
+                  <select id="conv-to-unit"></select>
+                  <i class="fa fa-chevron-down"></i>
+                </div>
+              </div>
+            </div>
+            <button class="btn-action" onclick="doConvert()">
+              <i class="fa fa-bolt"></i> Convert
+            </button>
+            <div class="result-box hidden" id="conv-result"></div>
+          </div>
+        </section>
+
+        <!-- ── COMPARE PAGE ── -->
+        <section class="page" id="page-compare">
+          <div class="page-header">
+            <h2><i class="fa fa-code-compare"></i> Compare Quantities</h2>
+            <p>Check if two quantities are equal across units</p>
+          </div>
+          <div class="op-card">
+            <div class="two-quantity-form">
+              <div class="qty-form-group">
+                <h4>Quantity A</h4>
+                <div class="form-col">
+                  <label>Measurement Type</label>
+                  <div class="custom-select-wrap">
+                    <select id="cmp-type1" onchange="updateUnits('cmp-unit1','cmp-type1')">
+                      <option value="LENGTH">Length</option>
+                      <option value="WEIGHT">Weight</option>
+                      <option value="VOLUME">Volume</option>
+                      <option value="TEMPERATURE">Temperature</option>
+                    </select>
+                    <i class="fa fa-chevron-down"></i>
+                  </div>
+                </div>
+                <div class="form-col">
+                  <label>Value</label>
+                  <input type="number" id="cmp-val1" placeholder="Enter value" class="styled-input"/>
+                </div>
+                <div class="form-col">
+                  <label>Unit</label>
+                  <div class="custom-select-wrap">
+                    <select id="cmp-unit1"></select>
+                    <i class="fa fa-chevron-down"></i>
+                  </div>
+                </div>
+              </div>
+              <div class="vs-badge"><span>VS</span></div>
+              <div class="qty-form-group">
+                <h4>Quantity B</h4>
+                <div class="form-col">
+                  <label>Measurement Type</label>
+                  <div class="custom-select-wrap">
+                    <select id="cmp-type2" onchange="updateUnits('cmp-unit2','cmp-type2')">
+                      <option value="LENGTH">Length</option>
+                      <option value="WEIGHT">Weight</option>
+                      <option value="VOLUME">Volume</option>
+                      <option value="TEMPERATURE">Temperature</option>
+                    </select>
+                    <i class="fa fa-chevron-down"></i>
+                  </div>
+                </div>
+                <div class="form-col">
+                  <label>Value</label>
+                  <input type="number" id="cmp-val2" placeholder="Enter value" class="styled-input"/>
+                </div>
+                <div class="form-col">
+                  <label>Unit</label>
+                  <div class="custom-select-wrap">
+                    <select id="cmp-unit2"></select>
+                    <i class="fa fa-chevron-down"></i>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <button class="btn-action" onclick="doCompare()">
+              <i class="fa fa-equals"></i> Compare
+            </button>
+            <div class="result-box hidden" id="cmp-result"></div>
+          </div>
+        </section>
+
+        <!-- ── ARITHMETIC PAGE ── -->
+        <section class="page" id="page-arithmetic">
+          <div class="page-header">
+            <h2><i class="fa fa-calculator"></i> Arithmetic Operations</h2>
+            <p>Add, subtract, or divide quantities with unit awareness</p>
+          </div>
+
+          <!-- Operation selector -->
+          <div class="op-tabs">
+            <button class="op-tab active" data-op="add">
+              <i class="fa fa-plus"></i> Add
+            </button>
+            <button class="op-tab" data-op="subtract">
+              <i class="fa fa-minus"></i> Subtract
+            </button>
+            <button class="op-tab" data-op="divide">
+              <i class="fa fa-divide"></i> Divide
+            </button>
+          </div>
+
+          <div class="op-card">
+            <div class="two-quantity-form">
+              <div class="qty-form-group">
+                <h4>Operand 1</h4>
+                <div class="form-col">
+                  <label>Type</label>
+                  <div class="custom-select-wrap">
+                    <select id="arith-type1" onchange="updateUnits('arith-unit1','arith-type1')">
+                      <option value="LENGTH">Length</option>
+                      <option value="WEIGHT">Weight</option>
+                      <option value="VOLUME">Volume</option>
+                    </select>
+                    <i class="fa fa-chevron-down"></i>
+                  </div>
+                </div>
+                <div class="form-col">
+                  <label>Value</label>
+                  <input type="number" id="arith-val1" placeholder="Enter value" class="styled-input"/>
+                </div>
+                <div class="form-col">
+                  <label>Unit</label>
+                  <div class="custom-select-wrap">
+                    <select id="arith-unit1"></select>
+                    <i class="fa fa-chevron-down"></i>
+                  </div>
+                </div>
+              </div>
+              <div class="vs-badge op-symbol" id="op-symbol"><span>+</span></div>
+              <div class="qty-form-group">
+                <h4>Operand 2</h4>
+                <div class="form-col">
+                  <label>Type</label>
+                  <div class="custom-select-wrap">
+                    <select id="arith-type2" onchange="updateUnits('arith-unit2','arith-type2')">
+                      <option value="LENGTH">Length</option>
+                      <option value="WEIGHT">Weight</option>
+                      <option value="VOLUME">Volume</option>
+                    </select>
+                    <i class="fa fa-chevron-down"></i>
+                  </div>
+                </div>
+                <div class="form-col">
+                  <label>Value</label>
+                  <input type="number" id="arith-val2" placeholder="Enter value" class="styled-input"/>
+                </div>
+                <div class="form-col">
+                  <label>Unit</label>
+                  <div class="custom-select-wrap">
+                    <select id="arith-unit2"></select>
+                    <i class="fa fa-chevron-down"></i>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <button class="btn-action" onclick="doArithmetic()">
+              <i class="fa fa-bolt"></i> Calculate
+            </button>
+            <div class="result-box hidden" id="arith-result"></div>
+          </div>
+        </section>
+
+        <!-- ── HISTORY PAGE ── -->
+        <section class="page" id="page-history">
+          <div class="page-header">
+            <h2><i class="fa fa-clock-rotate-left"></i> Operation History</h2>
+            <p>Your past operations are stored here</p>
+          </div>
+
+          <div class="history-filters">
+            <button class="hist-filter active" data-op="CONVERT">Convert</button>
+            <button class="hist-filter" data-op="COMPARE">Compare</button>
+            <button class="hist-filter" data-op="ADD">Add</button>
+            <button class="hist-filter" data-op="SUBTRACT">Subtract</button>
+            <button class="hist-filter" data-op="DIVIDE">Divide</button>
+          </div>
+
+          <div class="history-list" id="history-list">
+            <div class="history-empty">
+              <i class="fa fa-inbox"></i>
+              <p>No history yet. Start performing operations!</p>
+            </div>
+          </div>
+        </section>
+
+      </div><!-- /page-container -->
+    </main>
+  </div><!-- /app-shell -->
+
+  <script src="app.js"></script>
+</body>
+</html>
